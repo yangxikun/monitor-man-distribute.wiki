@@ -44,7 +44,12 @@ complicated example:
             var failure = failures[id].failures[index]
             var execution = failures[id].execution
             debug.push(failure.error.message);
-            var key = sprintf('%s-%s-%s', failure.parent.info.name, failure.source.name, failure.error.message);
+            if (failure.parent.info) {
+                var parentName = failure.parent.info.name;
+            } else { // postman folder
+                var parentName = failure.parent.name;
+            }
+            var key = sprintf('%s-%s', parentName, failure.source.name);
             debug.push(key);
             var count = await redis.incrAsync(key);
             if (count == 1) {
@@ -53,7 +58,7 @@ complicated example:
             debug.push(count)
             if (count === handlerParams.errThreshold) {
                 debug.push("call alarm")
-                alarm(handlerParams.groupName, sprintf('%s %s message: %s', failure.parent.info.name, failure.source.name, failure.error.message), execution);        
+                alarm(handlerParams.groupName, sprintf('%s %s message: %s', parentName, failure.source.name, failure.error.message), execution);        
             }   
         }
         
